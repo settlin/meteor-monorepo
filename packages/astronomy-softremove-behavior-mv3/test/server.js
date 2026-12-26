@@ -15,9 +15,6 @@ Meteor.methods({
 	'softremoveTest.stored'(name, id) {
 		return { docs, secrets }[name].rawCollection().findOne({ _id: id });
 	},
-	'softremoveTest.hasFibers'() {
-		return !Meteor.isFibersDisabled;
-	},
 });
 
 const stored = (id, collection = docs) => collection.rawCollection().findOne({ _id: id });

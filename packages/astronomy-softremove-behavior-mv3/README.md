@@ -19,6 +19,6 @@ await doc.softRemoveAsync();
 await doc.softRestoreAsync();
 ```
 
-The sync `softRemove()` and `softRestore()` need Meteor 2: a Meteor 3 server has no sync collection calls.
+On the server, the sync `softRemove()` and `softRestore()` need Meteor 2: a Meteor 3 server has no sync collection calls. A client can call them against a server of either version.
 
 A client call is refused unless the class allows it, for example with `secured: false` or `secured: { softRemove: false, softRestore: false }`.

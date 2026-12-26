@@ -56,10 +56,6 @@ testCase('softremove - client - the client cannot claim to be trusted', async ()
 });
 
 testCase('softremove - client - sync softRemove reaches the server', async () => {
-	// the sync API needs fibers on the server, so Meteor 2 only
-	if (!(await call('softremoveTest.hasFibers'))) {
-		return;
-	}
 	const doc = await seed('c-sync');
 	await new Promise((resolve, reject) => doc.softRemove((error) => (error ? reject(error) : resolve())));
 	equal((await stored('docs', 'c-sync')).removed, true);
