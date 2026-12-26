@@ -1,0 +1,37 @@
+name: behaviors-mv3
+on:
+  pull_request:
+    paths:
+      - 'packages/astronomy-*-behavior-mv3/**'
+      - 'scripts/behaviors-mv3/**'
+      - '.github/workflows/behaviors-mv3.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        meteor: ['2.16', '3.4']
+        package: ['astronomy-meta-behavior-mv3', 'astronomy-softremove-behavior-mv3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Meteor
+        run: |
+          curl -fsSL "https://install.meteor.com/?release=${{ matrix.meteor }}" | sh
+          echo "$HOME/.meteor" >> "$GITHUB_PATH"
+      - name: Install test dependencies
+        # outside the checkout root, which has the package.json of a Meteor app
+        run: |
+          npm install --prefix "$RUNNER_TEMP/deps" --no-audit --no-fund puppeteer@23
+          ln -s "$RUNNER_TEMP/deps/node_modules" node_modules
+      - name: Run tests
+        run: scripts/behaviors-mv3/test.sh ${{ matrix.meteor }} ${{ matrix.package }}

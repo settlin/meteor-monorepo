@@ -2,8 +2,12 @@ import { Module, Behavior, Event } from "meteor/settlin:astronomy";
 import beforeFind from "../class_events/beforeFind";
 import softRemove from "../class_prototype_methods/softRemove";
 import softRestore from "../class_prototype_methods/softRestore";
+import softRemoveAsync from "../class_prototype_methods/softRemoveAsync";
+import softRestoreAsync from "../class_prototype_methods/softRestoreAsync";
 import meteorSoftRemove from "../meteor_methods/softRemove";
 import meteorSoftRestore from "../meteor_methods/softRestore";
+import meteorSoftRemoveAsync from "../meteor_methods/softRemoveAsync";
+import meteorSoftRestoreAsync from "../meteor_methods/softRestoreAsync";
 const hasMeteorMethod = Module.modules.storage.utils.hasMeteorMethod;
 
 Behavior.create({
@@ -26,7 +30,9 @@ Behavior.create({
       // name in schema.
       helpers: {
         softRemove,
-        softRestore
+        softRestore,
+        softRemoveAsync,
+        softRestoreAsync
       }
     };
 
@@ -54,15 +60,16 @@ Behavior.create({
     let connection = Collection._connection;
     if (connection) {
       // Prepare meteor methods to be added.
-      let meteorMethods = {
+      const meteorMethods = {
         "/Astronomy/softRemove": meteorSoftRemove,
-        "/Astronomy/softRestore": meteorSoftRestore
+        "/Astronomy/softRestore": meteorSoftRestore,
+        "/Astronomy/softRemoveAsync": meteorSoftRemoveAsync,
+        "/Astronomy/softRestoreAsync": meteorSoftRestoreAsync
       };
-      for (const key in meteorMethods) {
-        if (meteorMethods.hasOwnProperty(key)) {
-          const methodName = meteorMethods[key];
-          // Add meteor method.
-          if (!hasMeteorMethod(connection, methodName)) connection.methods({[methodName]: meteorMethods[key]});
+      for (const [methodName, meteorMethod] of Object.entries(meteorMethods)) {
+        // Add meteor method.
+        if (!hasMeteorMethod(connection, methodName)) {
+          connection.methods({ [methodName]: meteorMethod });
         }
       }
     }
