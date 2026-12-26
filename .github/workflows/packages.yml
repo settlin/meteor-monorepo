@@ -1,0 +1,63 @@
+name: packages
+on:
+  pull_request:
+    paths:
+      - 'packages/vermongo/**'
+      - 'packages/accounts-zoho/**'
+      - 'scripts/**'
+      - '.github/workflows/packages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (Meteor ${{ matrix.meteor }}, collection-hooks ${{ matrix.hooks }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {meteor: '2.12', hooks: '1.1.4'}
+          - {meteor: '2.16', hooks: '1.1.4'}
+          - {meteor: '2.16', hooks: '1.3.1'}
+          # unsupported pair: vermongo() must refuse it
+          - {meteor: '2.16', hooks: '2.1.0'}
+          - {meteor: '3.4', hooks: '2.0.0'}
+          - {meteor: '3.4', hooks: '2.1.0'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Meteor
+        run: |
+          curl -fsSL "https://install.meteor.com/?release=${{ matrix.meteor }}" | sh
+          echo "$HOME/.meteor" >> "$GITHUB_PATH"
+      - name: Install the browser runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/runner" --no-audit --no-fund puppeteer@23
+          echo "NODE_PATH=$RUNNER_TEMP/runner/node_modules" >> "$GITHUB_ENV"
+      - name: Run tests
+        env:
+          HOOKS_VERSION: ${{ matrix.hooks }}
+        run: scripts/test-packages.sh ${{ matrix.meteor }} ./packages/vermongo ./packages/accounts-zoho
+
+  app:
+    name: app (Meteor ${{ matrix.meteor }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        meteor: ['2.12', '2.16', '3.4']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Meteor
+        run: |
+          curl -fsSL "https://install.meteor.com/?release=${{ matrix.meteor }}" | sh
+          echo "$HOME/.meteor" >> "$GITHUB_PATH"
+      - name: Resolve, build and run
+        run: scripts/check-app.sh ${{ matrix.meteor }}
