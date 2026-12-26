@@ -20,3 +20,13 @@ Package.onUse(api => {
 	api.addFiles('client.js', 'client');
 	api.addFiles('server.js', 'server');
 });
+
+Package.onTest(api => {
+  api.versionsFrom(['1.4', '2.3']);
+
+  api.use(['tinytest', 'ecmascript', 'random', 'settlin:accounts-zoho']);
+  api.use(['accounts-base', 'oauth', 'service-configuration', 'fetch']);
+
+  api.addFiles('tests/server.js', 'server');
+  api.addFiles('tests/client.js', 'client');
+});

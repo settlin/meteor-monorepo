@@ -19,13 +19,13 @@ Package.onUse(function(api) {
   api.export('Vermongo'); // necessary ?
 });
 
-/*
 Package.onTest(function(api) {
-  api.use('tinytest');
-  api.addFiles('vermongo.js');
-  api.use('matb33:collection-hooks@0.7.11');
-  api.use('dburles:collection-helpers@1.0.2');
+  api.versionsFrom(['1.4', '2.3']);
+  api.use(['tinytest', 'ecmascript', 'mongo', 'random', 'ddp', 'accounts-base', 'settlin:vermongo']);
+  api.use(['matb33:collection-hooks', 'dburles:collection-helpers']);
+  // CI picks the collection-hooks release under test
+  if (process.env.HOOKS_VERSION) api.use(`matb33:collection-hooks@=${process.env.HOOKS_VERSION}`);
 
-  api.addFiles('vermongo-tests.js');
+  api.addFiles('tests/server.js', 'server');
+  api.addFiles('tests/client.js', 'client');
 });
-*/
