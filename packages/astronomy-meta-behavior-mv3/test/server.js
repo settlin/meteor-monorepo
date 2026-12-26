@@ -6,6 +6,9 @@ const stored = (id, collection = docs) => collection.rawCollection().findOne({ _
 
 // Each call writes as the given user, in a method invocation of a client.
 Meteor.methods({
+	'metaTest.stored'(id) {
+		return stored(id);
+	},
 	async 'metaTest.write'(userId) {
 		this.setUserId(userId);
 		const doc = new MetaDoc({ title: 'by user' });

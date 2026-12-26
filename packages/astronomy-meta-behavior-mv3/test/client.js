@@ -14,6 +14,8 @@ testCase('meta - client - the user id is kept across an await on the server', as
 
 testCase('meta - client - saveAsync sets the fields', async () => {
 	const doc = new MetaDoc({ title: 'from client' });
-	ok(await doc.saveAsync(), 'saveAsync returns the new id');
-	ok(doc.createdAt instanceof Date, 'createdAt is set');
+	const id = await doc.saveAsync();
+	// astronomy does not copy the fields back to this object, so read what was stored
+	const raw = await call('metaTest.stored', id);
+	ok(raw.createdAt instanceof Date && raw.updatedAt instanceof Date, 'dates are set');
 });
