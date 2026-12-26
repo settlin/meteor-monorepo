@@ -143,8 +143,9 @@ addAsync('a token response without id_token fails the login', async test => {
 	test.matches(error.message, /split/);
 });
 
-addAsync('a missing configuration fails the login without calling Zoho', async test => {
+addAsync('a missing configuration stops the callback before Zoho is called', async test => {
 	const {calls, retrieve} = await callback(success('c@example.com'), {configured: false});
 	test.equal(calls, []);
-	test.matches((await retrieve()).message, /not yet configured|not configured/i);
+	// OAuth rejects the request before reading it, so nothing is stored and the login ends as cancelled
+	test.equal(await retrieve(), undefined);
 });

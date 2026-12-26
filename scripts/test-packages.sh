@@ -16,7 +16,7 @@ setsid meteor test-packages "$@" --release "$release" \
 server=$!
 for _ in $(seq 360); do
 	grep -q 'App running at' "$log" && break
-	grep -q 'Build failed\|errors prevented startup\|Exited with code' "$log" && break
+	grep -q 'Build failed\|errors prevented startup\|Exited with code\|Conflict:\|Waiting for file change' "$log" && break
 	kill -0 $server 2>/dev/null || break
 	sleep 5
 done
