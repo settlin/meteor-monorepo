@@ -13,6 +13,10 @@ meteor npm install
 mkdir -p packages
 cp -r "$root/packages/vermongo" "$root/packages/accounts-zoho" packages/
 meteor add settlin:vermongo settlin:accounts-zoho
+# Left alone, the solver picks collection-hooks 1.x on Meteor 3 too, which vermongo() refuses.
+case "$release" in
+	3.*) meteor add matb33:collection-hooks@2.1.0 ;;
+esac
 cat >server/main.js <<'JS'
 import {Meteor} from 'meteor/meteor';
 import {Mongo} from 'meteor/mongo';

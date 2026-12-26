@@ -32,9 +32,7 @@ if (!supported) {
 	});
 } else {
 	Allowed.vermongo({timestamps: true, userId: 'modifierId'});
-	// Meteor 2 rejects the Async keys
-	const keys = Meteor.isFibersDisabled ? ['insertAsync', 'updateAsync', 'removeAsync'] : ['insert', 'update', 'remove'];
-	Allowed.allow(Object.fromEntries(keys.map(key => [key, () => true])));
+	Allowed.allow({insert: () => true, update: () => true, remove: () => true});
 
 	addAsync('insert sets _version and nothing else by default', async test => {
 		const Docs = make();
