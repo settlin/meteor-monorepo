@@ -76,8 +76,27 @@ https://github.com/settlin/monorepo/issues
     </template>
 ```
 
+## Meteor 2 and Meteor 3
+
+The package works on Meteor 2.x and 3.x. It needs `matb33:collection-hooks` 1.x on Meteor 2 and 2.x
+on Meteor 3; `vermongo()` throws if the installed pair does not match, because writes would not be versioned.
+
+```
+meteor add matb33:collection-hooks@2.1.0   # Meteor 3
+```
+
+On Meteor 3:
+
+* only the async methods (`insertAsync`, `updateAsync`, `removeAsync`) run the hooks, on the server and
+  on the client. Client calls to `insert`, `update` and `remove` are still versioned by the server, but the
+  optimistic local result has no vermongo fields, and local (unmanaged) collections on the client are
+  only versioned through the async methods.
+* the `versions` helper and `getVersionCollection().find()` return cursors: use `fetchAsync()` on the server.
+
+`upsert` never creates a version, on either Meteor release.
+
 A new collection *"mycollection.vermongo"* will be created for each versioned collection and will store old document versions.
-You can change the name of the collection by passing a `collectionName` option to the vermongo function.
+You can use another collection by passing it as the `collectionName` option to the vermongo function.
 
 A collection helper *"versions"* is created to access old versions of the document.
 
