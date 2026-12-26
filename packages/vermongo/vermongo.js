@@ -28,7 +28,24 @@ const sameAs = function(a, b) {
   return true;
 };
 
+// Meteor 3 has no Fibers: server writes return promises, and collection-hooks 2.x awaits its hooks.
+const isAsync = Boolean(Meteor.isFibersDisabled);
+
+// runs next right away, or once the write in result has finished
+const then = (result, next) => (result && typeof result.then === 'function' ? result.then(next) : next());
+
+// collection-hooks 2.x hooks only the async methods, and 1.x cannot run on a Meteor 3 server.
+// With the wrong one, writes would silently go unversioned.
+const checkHooksRelease = function() {
+  const hooksAreAsync = typeof CollectionHooks.defineWrapper === 'function';
+  if(hooksAreAsync === isAsync) return;
+  throw new Error(isAsync ?
+    'settlin:vermongo needs matb33:collection-hooks 2.x on Meteor 3: meteor add matb33:collection-hooks@2.1.0' :
+    'settlin:vermongo needs matb33:collection-hooks 1.x on Meteor 2: meteor add matb33:collection-hooks@=1.1.4');
+};
+
 Mongo.Collection.prototype.vermongo = function(op) {
+  checkHooksRelease();
   const collection = this;
   //console.log('[Vermongo]', collection._name, op);
   const options = op || {};
@@ -77,7 +94,7 @@ Mongo.Collection.prototype.vermongo = function(op) {
         if(typeof(savedDoc._id) !== 'undefined') delete savedDoc._id;
         savedDoc.ref = doc._id;
 
-        _versions_collection.insert(savedDoc);
+        return isAsync ? _versions_collection.insertAsync(savedDoc) : _versions_collection.insert(savedDoc);
       }
     };
 
@@ -96,17 +113,16 @@ Mongo.Collection.prototype.vermongo = function(op) {
       // in case of doc not already versionned
       if(!doc._version) doc._version = 1;
 
-      copyDoc(doc);
+      return then(copyDoc(doc), () => {
+        // incrementing version
+        modifier.$set = modifier.$set || {};
+        modifier.$set._version = doc._version + 1;
 
-      // incrementing version
-      modifier.$set = modifier.$set || {};
-      modifier.$set._version = doc._version + 1;
-
-      if(options['timestamps'])
-        modifier.$set[options.modifiedAt] = new Date();
-      if(!doc[options.userId] && options.userId && userId)
-        modifier.$set[options.userId] = userId;
-
+        if(options['timestamps'])
+          modifier.$set[options.modifiedAt] = new Date();
+        if(!doc[options.userId] && options.userId && userId)
+          modifier.$set[options.userId] = userId;
+      });
     });
 
     /*
@@ -121,16 +137,17 @@ Mongo.Collection.prototype.vermongo = function(op) {
       // in case of doc not already versioned
       if(!doc._version) doc._version = 1;
 
-      copyDoc(doc); // put last known version in vermongo collection
-
-      // put a dummy version with deleted flag
-      doc._version = doc._version + 1;
-      if(options['timestamps'])
-        doc[options.modifiedAt] = new Date();
-      if(!doc[options.userId] && options.userId && userId)
-        doc[options.userId] = userId;
-      doc._deleted = true;
-      copyDoc(doc);
+      // put last known version in vermongo collection
+      return then(copyDoc(doc), () => {
+        // put a dummy version with deleted flag
+        doc._version = doc._version + 1;
+        if(options['timestamps'])
+          doc[options.modifiedAt] = new Date();
+        if(!doc[options.userId] && options.userId && userId)
+          doc[options.userId] = userId;
+        doc._deleted = true;
+        return copyDoc(doc);
+      });
     });
 
     /*

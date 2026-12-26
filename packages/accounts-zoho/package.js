@@ -1,11 +1,11 @@
 Package.describe({
 	name: 'settlin:accounts-zoho',
   summary: "Login service for Zoho accounts",
-  version: "1.0.8",
+  version: "1.1.0",
 });
 
 Package.onUse(api => {
-  api.versionsFrom(['1.4', '2.3']);
+  api.versionsFrom(['1.4', '2.3', '3.0']);
 	
 	api.use(['ecmascript']);
   api.use('accounts-base', ['client', 'server']);
@@ -22,7 +22,7 @@ Package.onUse(api => {
 });
 
 Package.onTest(api => {
-  api.versionsFrom(['1.4', '2.3']);
+  api.versionsFrom(['1.4', '2.3', '3.0']);
 
   api.use(['tinytest', 'ecmascript', 'random', 'settlin:accounts-zoho']);
   api.use(['accounts-base', 'oauth', 'service-configuration', 'fetch']);

@@ -61,6 +61,9 @@ Meteor.startup(() => {
 })
 ```
 
+On Meteor 3 use `await ServiceConfiguration.configurations.upsertAsync(...)` in an async startup function.
+The login flow and the stored `services.zoho` data are the same on Meteor 2 and 3.
+
 ## License
 
 MIT, see [license file](./LICENSE)

@@ -11,6 +11,9 @@ const whitelistedFields = ['id', 'email', 'verifiedEmail', 'name', 'firstName', 
 
 const FETCH_TIMEOUT_MS = 15000; // 15 second timeout for all fetch calls
 
+// Meteor 3 has no Fibers
+const isAsync = Boolean(Meteor.isFibersDisabled);
+
 const fetchWithTimeout = async (url, options, ms, fetchFn = global.fetch || require('meteor/fetch').fetch) => {
 	let timer;
 	const timeoutPromise = new Promise((_, reject) => {
@@ -69,7 +72,9 @@ const getServiceDataFromTokens = (tokens, query) => {
 
 const getAccessToken = async(query, callback) => {
 	try {
-		const config = ServiceConfiguration.configurations.findOne({service: 'zoho'});
+		const config = isAsync ?
+			await ServiceConfiguration.configurations.findOneAsync({service: 'zoho'}) :
+			ServiceConfiguration.configurations.findOne({service: 'zoho'});
 		if (!config) {
 			return callback(new ServiceConfiguration.ConfigError());
 		}
@@ -142,7 +147,14 @@ const getAccessToken = async(query, callback) => {
 };
 
 const getTokensCall = Meteor.wrapAsync(getAccessToken);
-const getServiceData = query => getServiceDataFromTokens(getTokensCall(query), query);
+const getTokensAsync = query => new Promise((resolve, reject) => {
+	getAccessToken(query, (err, tokens) => (err ? reject(err) : resolve(tokens)));
+});
+
+// Meteor 3 awaits the handler; Meteor 2 runs it in a Fiber
+const getServiceData = isAsync ?
+	async query => getServiceDataFromTokens(await getTokensAsync(query), query) :
+	query => getServiceDataFromTokens(getTokensCall(query), query);
 
 OAuth.registerService('zoho', 2, null, getServiceData);
 
