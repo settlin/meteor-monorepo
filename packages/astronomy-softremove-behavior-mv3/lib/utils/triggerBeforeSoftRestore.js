@@ -1,21 +1,13 @@
-import { Event } from "meteor/settlin:astronomy";
+import { dispatchTrigger } from "./dispatchTrigger";
 
-const triggerBeforeSoftRestore = function(doc, trusted) {
-  // Trigger the "beforeSoftRestore" event handlers.
-  if (
-    !doc.dispatchEvent(
-      new Event("beforeSoftRestore", {
-        cancelable: true,
-        propagates: true,
-        trusted: trusted
-      })
-    )
-  ) {
-    // If an event was prevented, then we stop here.
-    throw new Meteor.Error("prevented", "Operation prevented", {
-      eventName: "beforeSoftRestore"
-    });
-  }
+// Trigger the "beforeSoftRestore" event handlers. With the async dispatcher, the
+// returned promise has to be awaited.
+const triggerBeforeSoftRestore = function(doc, trusted, dispatch = dispatchTrigger) {
+  return dispatch(doc, "beforeSoftRestore", {
+      cancelable: true,
+    propagates: true,
+    trusted: trusted
+  });
 };
 
 export default triggerBeforeSoftRestore;
