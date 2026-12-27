@@ -10,7 +10,3 @@ Monorepo for various packages
 - [settlin:impersonate](packages/astronomy-impersonate/README.md)
 - [settlin:maintenance-mode](packages/maintenance-mode/README.md)
 - [settlin:reactive-table](packages/reactive-table/README.md)
-
-# Examples
-
-Clone this repo, cd, and run meteor.
