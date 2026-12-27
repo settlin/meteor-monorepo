@@ -29,7 +29,7 @@ jobs:
           curl -fsSL "https://install.meteor.com/?release=${{ matrix.meteor }}" | sh
           echo "$HOME/.meteor" >> "$GITHUB_PATH"
       - name: Install test dependencies
-        # outside the checkout root, which has the package.json of a Meteor app
+        # outside the checkout, so no package.json or lockfile is left in it
         run: |
           npm install --prefix "$RUNNER_TEMP/deps" --no-audit --no-fund puppeteer@23
           ln -s "$RUNNER_TEMP/deps/node_modules" node_modules

@@ -11,7 +11,7 @@ package="$2"
 port=3399
 status=0
 
-# Test outside the repository: its root is a Meteor app with other packages.
+# Test outside the repository, so only the package under test is visible.
 work=$(mktemp -d)
 mkdir "$work/packages"
 cp -r "$root/packages/$package" "$work/packages/"
